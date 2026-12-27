@@ -2,7 +2,7 @@
 import Foundation
 import PackageDescription
 
-let version = "2.0.0"
+let version = "2.0.1"
 let local = FileManager.default.fileExists(atPath: Context.packageDirectory + "/Binaries/IdentixiaFaceSDK.xcframework")
 
 let sdk: Target = local
@@ -10,7 +10,7 @@ let sdk: Target = local
     : .binaryTarget(
         name: "IdentixiaFaceSDK",
         url: "https://github.com/identixia-IDV/identixia-face-apple/releases/download/\(version)/IdentixiaFaceSDK-\(version).xcframework.zip",
-        checksum: "763f35c1b42821a20eef97337b1409dc6318d48a10ad32403267d125328c0d16")
+        checksum: "a939440eb37e69a6b65605798051d27344262259ac7d4ecb3d99b50c71635517")
 
 let package = Package(
     name: "IdentixiaFace",

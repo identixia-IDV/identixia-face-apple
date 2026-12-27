@@ -17,7 +17,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-DEFAULT_SDK = HERE.parents[2] / "5_release" / "sdk" / f"identixia-facesdk-{VERSION}"
+_SDK_ROOT = HERE.parents[2] / "5_release" / "sdk"
+DEFAULT_SDK = _SDK_ROOT / f"identixia-facesdk-{VERSION}"
+if not DEFAULT_SDK.is_dir():
+    _found = sorted(path for path in _SDK_ROOT.glob("identixia-facesdk-*") if path.is_dir())
+    if len(_found) == 1:
+        DEFAULT_SDK = _found[0]
 NAME = "IdentixiaFaceSDK"
 # iOS refuses to install a framework whose signing identifier differs from its CFBundleIdentifier.
 IDENTIFIER = "com.identixia.FaceSDK"

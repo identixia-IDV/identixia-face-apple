@@ -105,9 +105,9 @@ public final class FaceEngine: ObservableObject {
         var signals: Set<LivenessSignal> = []
         if allows("estimateHeadPose") { signals.insert(.pose) }
         if isRemote || usesServerModels { return signals }
-        if allows("getFaceAttributes") && allowsAttribute("eyesOpen") && model("eye-openness") { signals.insert(.eyes) }
-        if allows("getFaceAttributes") && allowsAttribute("smile") && model("attributes-smile") { signals.insert(.smile) }
-        if allows("getFaceLandmarks") && model("landmarks-landmarks") { signals.insert(.mouth) }
+        if allows("getFaceAttributes") && allowsAttribute("eyesOpen") && model("eyes/eyes-m1") { signals.insert(.eyes) }
+        if allows("getFaceAttributes") && allowsAttribute("smile") && model("attributes/attributes-m3") { signals.insert(.smile) }
+        if allows("getFaceLandmarks") && model("landmarks/landmarks-m1") { signals.insert(.mouth) }
         return signals
     }
 

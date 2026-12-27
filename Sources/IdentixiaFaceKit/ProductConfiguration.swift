@@ -74,7 +74,7 @@ public struct ProductConfiguration {
     /// The model folder: `models` inside the app when the build bundled it, else `models.path`.
     public var modelRoot: URL? {
         let bundled = base.appendingPathComponent("models")
-        if FileManager.default.fileExists(atPath: bundled.appendingPathComponent("catalog.json").path) { return bundled }
+        if FileManager.default.fileExists(atPath: bundled.appendingPathComponent("catalog.ixm").path) { return bundled }
         return url("models.path")
     }
 
