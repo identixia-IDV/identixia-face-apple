@@ -2,7 +2,7 @@
 import Foundation
 import PackageDescription
 
-let version = "2.0.1"
+let version = "2.0.3"
 let local = FileManager.default.fileExists(atPath: Context.packageDirectory + "/Binaries/IdentixiaFaceSDK.xcframework")
 
 let sdk: Target = local
