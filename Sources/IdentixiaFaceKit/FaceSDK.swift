@@ -13,6 +13,7 @@ public final class FaceSDK {
         }
         let data = try JSONSerialization.data(withJSONObject: config)
         var opened: OpaquePointer?
+        var reason = ""
         let status = data.withUnsafeBytes { raw -> Int32 in
             var request = ix_face_request()
             request.struct_size = UInt32(MemoryLayout<ix_face_request>.size)
@@ -20,11 +21,15 @@ public final class FaceSDK {
             request.json.len = data.count
             var out: OpaquePointer?
             let code = ix_face_create(&request, &opened, &out)
-            if out != nil { ix_face_result_release(out) }
+            if let out {
+                let json = ix_face_result_json(out)
+                reason = String(bytes: UnsafeBufferPointer(start: json.ptr, count: json.len), encoding: .utf8) ?? ""
+                ix_face_result_release(out)
+            }
             return code
         }
         if status != 0 || opened == nil {
-            throw NSError(domain: "IdentixiaFaceKit", code: 2, userInfo: [NSLocalizedDescriptionKey: "open failed"])
+            throw NSError(domain: "IdentixiaFaceKit", code: 2, userInfo: [NSLocalizedDescriptionKey: "open failed (status \(status))" + (reason.isEmpty ? "" : ": \(reason)")])
         }
         ctx = opened
     }

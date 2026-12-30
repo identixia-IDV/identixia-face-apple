@@ -12,17 +12,13 @@ import os
 import plistlib
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-_SDK_ROOT = HERE.parents[2] / "5_release" / "sdk"
-DEFAULT_SDK = _SDK_ROOT / f"identixia-facesdk-{VERSION}"
-if not DEFAULT_SDK.is_dir():
-    _found = sorted(path for path in _SDK_ROOT.glob("identixia-facesdk-*") if path.is_dir())
-    if len(_found) == 1:
-        DEFAULT_SDK = _found[0]
+BUNDLE_VERSION = VERSION.split("-")[0]  # Apple accepts only numbers here
 NAME = "IdentixiaFaceSDK"
 # iOS refuses to install a framework whose signing identifier differs from its CFBundleIdentifier.
 IDENTIFIER = "com.identixia.FaceSDK"
@@ -46,6 +42,10 @@ def ios_slice(sdk: Path, identifier: str, work: Path) -> Path:
 def macos_slice(sdk: Path, work: Path) -> Path:
     mobile = HERE.parents[1] / "suite" / "mobile-desktop" / "lib" / "macos-arm64" / "libidentixia_face.dylib"
     libs = mobile.parent if mobile.is_file() else sdk / "lib/macos-arm64"
+    # The desktop library is built separately, so it can be older than the SDK release.
+    release = sdk.resolve().name.rsplit("-", 1)[1]
+    if f"face.{release}".encode() not in (libs / "libidentixia_face.dylib").read_bytes():
+        raise SystemExit(f"{libs / 'libidentixia_face.dylib'} is not SDK {release}; run `python desktop_mobile.py` in suite/ first")
     framework = work / "macos-arm64" / f"{NAME}.framework"
     version = framework / "Versions/A"
     (version / "Headers").mkdir(parents=True)
@@ -63,7 +63,7 @@ def macos_slice(sdk: Path, work: Path) -> Path:
     with open(version / "Resources/Info.plist", "wb") as handle:
         plistlib.dump({
             "CFBundleIdentifier": IDENTIFIER, "CFBundleName": NAME, "CFBundleExecutable": NAME,
-            "CFBundlePackageType": "FMWK", "CFBundleShortVersionString": VERSION, "CFBundleVersion": VERSION,
+            "CFBundlePackageType": "FMWK", "CFBundleShortVersionString": BUNDLE_VERSION, "CFBundleVersion": BUNDLE_VERSION,
             "CFBundleSupportedPlatforms": ["MacOSX"], "LSMinimumSystemVersion": "11.0",
         }, handle)
     os.symlink("A", framework / "Versions/Current")
@@ -77,9 +77,13 @@ def macos_slice(sdk: Path, work: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sdk", type=Path, default=DEFAULT_SDK)
+    parser.add_argument("--sdk", type=Path)
     parser.add_argument("--zip", action="store_true")
     args = parser.parse_args()
+    if not args.sdk:
+        sys.path.insert(0, str(HERE.parent / "scripts"))
+        from release import sdk_release
+        args.sdk = sdk_release()
     output = HERE / "Binaries" / f"{NAME}.xcframework"
     with tempfile.TemporaryDirectory() as temp:
         work = Path(temp)
